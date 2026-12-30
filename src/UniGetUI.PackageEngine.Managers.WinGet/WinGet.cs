@@ -372,7 +372,7 @@ namespace UniGetUI.PackageEngine.Managers.WingetManager
         {
             var (baseA, boundA) = SplitApproximateVersion(versionA);
             var (baseB, boundB) = SplitApproximateVersion(versionB);
-            return base.CompareVersions(baseA, baseB) switch
+            return (WinGetVersion.CompareWithPlus(baseA, baseB) ?? base.CompareVersions(baseA, baseB)) switch
             {
                 0 => boundA.CompareTo(boundB),
                 var comparison => comparison,

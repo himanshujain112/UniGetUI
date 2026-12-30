@@ -259,6 +259,28 @@ public sealed class WinGetCliParsingTests : IDisposable
     }
 
     [Theory]
+    [InlineData("Bionic", "Publisher", "1.2.7+12", false)]
+    [InlineData("Bionic", "Publisher", "1.2.9+2", true)]
+    [InlineData("Bionic", "Publisher", "1.2.10+1", true)]
+    [InlineData("Other App", "Publisher", "1.2.10+1", false)]
+    [InlineData("Bionic", "Other Publisher", "1.2.10+1", false)]
+    public void FindInstallAtOrAboveDoesNotHideNewerPlusSuffixedVersion(
+        string name,
+        string publisher,
+        string version,
+        bool expected
+    )
+    {
+        var installed = new NativeWinGetHelper.InstalledEntry("Bionic", "Publisher", "1.2.7+12");
+        var other = new NativeWinGetHelper.InstalledEntry(name, publisher, version);
+
+        Assert.Equal(
+            expected ? other : null,
+            NativeWinGetHelper.FindInstallAtOrAbove(new WinGet(), installed, "1.2.9+2", [installed, other])
+        );
+    }
+
+    [Theory]
     [InlineData("", ViberPublisher)]
     [InlineData("Viber", "")]
     public void FindInstallAtOrAboveNeedsANameAndPublisherToMatchOn(string name, string publisher)

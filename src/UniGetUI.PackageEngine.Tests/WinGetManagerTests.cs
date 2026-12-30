@@ -169,6 +169,25 @@ public sealed class WinGetManagerTests : IDisposable
         Assert.Equal(expected, Math.Sign(comparison.Value));
     }
 
+    [Theory]
+    [InlineData("1.2.7+12", "1.2.9+2", -1)]
+    [InlineData("1.2.9+2", "1.2.7+12", 1)]
+    [InlineData("1.2.7+12", "1.2.7+2", -1)]
+    [InlineData("1.2.7+2", "1.2.7", -1)]
+    [InlineData("1.2.7+Build", "1.2.7+build.0", 0)]
+    [InlineData("1.2.7+build.2", "1.2.7+build.10", -1)]
+    [InlineData("v1.2.7+12", "1.2.9+2", -1)]
+    [InlineData("< 1.2.7+12", "1.2.7+12", -1)]
+    [InlineData("> 1.2.7+12", "1.2.7+12", 1)]
+    [InlineData("> 1.2.7+12", "1.2.9+2", -1)]
+    public void CompareVersionsOrdersPlusSuffixesAsWinGetDoes(string a, string b, int expected)
+    {
+        var comparison = new WinGet().CompareVersions(a, b);
+
+        Assert.NotNull(comparison);
+        Assert.Equal(expected, Math.Sign(comparison.Value));
+    }
+
     [Fact]
     public async Task UpdateFromAnApproximateInstalledVersionToItsBaseVersionIsListed()
     {
